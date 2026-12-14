@@ -118,7 +118,7 @@ pre {
 
 .workspace {
   display: grid;
-  grid-template-columns: 280px minmax(420px, 1fr) 420px;
+  grid-template-columns: 260px minmax(360px, 1fr) minmax(440px, 560px);
   gap: 12px;
   min-height: 0;
   padding: 12px;
@@ -476,6 +476,7 @@ pre {
 }
 
 .detail-panel {
+  height: calc(100vh - 82px);
   overflow: hidden;
 }
 
@@ -614,7 +615,93 @@ pre {
 }
 
 .viewer-section {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 12px 14px 16px;
+  overflow: auto;
+}
+
+.chat-log {
+  margin-bottom: 14px;
+}
+
+.chat-log header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.chat-log header strong {
+  font-size: 13px;
+}
+
+.chat-log header span,
+.chat-empty {
+  color: #687386;
+  font-size: 12px;
+}
+
+.chat-log ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-message {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #dbe2eb;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.chat-message p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-message.role-user {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.chat-message.role-assistant {
+  border-color: #a7f3d0;
+  background: #f0fdf4;
+}
+
+.chat-message.role-pharmacist {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+
+.chat-role {
+  color: #39465a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chat-pills span {
+  padding: 3px 8px;
+  border: 1px solid #d7dde6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #344054;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .memory-list {

@@ -632,11 +632,43 @@ function normalizeMessages(items: unknown[]): Message[] {
   return items.map((item) => {
     const message = messageToRecord(item);
     const type = String(message.type ?? message.role ?? "system");
+    const role =
+      type === "human" || type === "user"
+        ? "user"
+        : type === "ai" || type === "assistant"
+          ? "assistant"
+          : type === "pharmacist" || type === "staff"
+            ? "pharmacist"
+            : "system";
     return {
-      role: type === "human" || type === "user" ? "user" : type === "ai" || type === "assistant" ? "assistant" : "system",
-      content: String(message.content ?? "")
+      role,
+      content: messageBody(message),
+      pills: messagePills(message)
     };
   });
+}
+
+function messageBody(message: Record<string, unknown>): string {
+  const content = message.content;
+  if (typeof content === "string" && content.length > 0) return content;
+  if (Array.isArray(content)) {
+    const text = content
+      .map((part) => {
+        if (typeof part === "string") return part;
+        const record = asRecord(part);
+        return record && typeof record.text === "string" ? record.text : "";
+      })
+      .filter((part) => part.length > 0)
+      .join("\n");
+    if (text.length > 0) return text;
+  }
+  return typeof message.text === "string" ? message.text : "";
+}
+
+function messagePills(message: Record<string, unknown>): string[] {
+  return asArray(message.pills)
+    .map((pill) => (typeof pill === "string" ? pill.trim() : ""))
+    .filter((pill) => pill.length > 0);
 }
 
 function messageToRecord(item: unknown): Record<string, unknown> {

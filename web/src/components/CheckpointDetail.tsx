@@ -1,5 +1,5 @@
 import { Braces, Download, FileDiff, ListTree } from "lucide-react";
-import type { CausalChain, Checkpoint, DebugBundleExportResult, Diagnostic, NodeWrite, TimelineDiff } from "../types";
+import type { CausalChain, Checkpoint, DebugBundleExportResult, Diagnostic, Message, NodeWrite, TimelineDiff } from "../types";
 
 type ExportStatus =
   | { state: "idle" }
@@ -23,6 +23,46 @@ type DetailProps = {
 
 function JsonBlock({ value }: { value: unknown }) {
   return <pre className="json-block">{JSON.stringify(value, null, 2)}</pre>;
+}
+
+const CHAT_ROLE_LABEL: Record<Message["role"], string> = {
+  user: "用户",
+  assistant: "助手",
+  pharmacist: "药师",
+  system: "系统"
+};
+
+function ChatLog({ messages }: { messages: Message[] }) {
+  return (
+    <section className="chat-log" aria-label="聊天记录">
+      <header>
+        <strong>聊天记录</strong>
+        <span>{messages.length} 条</span>
+      </header>
+      {messages.length === 0 ? (
+        <p className="chat-empty">这条 checkpoint 没有消息。</p>
+      ) : (
+        <ol>
+          {messages.map((message, index) => (
+            <li className={`chat-message role-${message.role}`} key={`${message.role}-${index}`}>
+              <span className="chat-role">{CHAT_ROLE_LABEL[message.role]}</span>
+              {message.content ? <p>{message.content}</p> : null}
+              {message.pills && message.pills.length > 0 ? (
+                <div className="chat-pills">
+                  {message.pills.map((pill, pillIndex) => (
+                    <span key={`${pillIndex}-${pill}`}>{pill}</span>
+                  ))}
+                </div>
+              ) : null}
+              {!message.content && (!message.pills || message.pills.length === 0) ? (
+                <p className="chat-empty">（空）</p>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
 }
 
 export function CheckpointDetail({
@@ -142,6 +182,7 @@ export function CheckpointDetail({
 
       {activeTab === "state" ? (
         <div className="viewer-section">
+          <ChatLog messages={checkpoint.state.messages} />
           <div className="memory-list">
             {checkpoint.state.residence_memories.map((memory) => (
               <div className={memory.stale ? "memory-row stale" : "memory-row"} key={`${memory.value}-${memory.createdAt}`}>
